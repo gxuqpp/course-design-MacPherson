@@ -504,10 +504,10 @@ user-select: none
   <div class="tab" onclick="switchTab(1)">② 悬架主要参数</div>
   <div class="tab" onclick="switchTab(2)">③ 螺旋弹簧设计</div>
   <div class="tab" onclick="switchTab(3)">④ 弹簧校核</div>
-  <div class="tab" onclick="switchTab(4)">⑤ 减振器设计</div>
-  <div class="tab" onclick="switchTab(5)">⑥ 减振器特性仿真</div>
-  <div class="tab" onclick="switchTab(6)">⑦ 导向机构设计</div>
-  <div class="tab" onclick="switchTab(7)">⑧ 导向机构运动学仿真</div>
+  <div class="tab" onclick="switchTab(4)">⑤ 导向机构设计</div>
+  <div class="tab" onclick="switchTab(5)">⑥ 导向机构运动学仿真</div>
+  <div class="tab" onclick="switchTab(6)">⑦ 减振器设计</div>
+  <div class="tab" onclick="switchTab(7)">⑧ 减振器特性仿真</div>
   <div class="tab" onclick="switchTab(8)">📊 汇总报告</div>
   <div class="tab" onclick="switchTab(9)">🏆 智能评分报告</div>
   <div class="tab" onclick="switchTab(10)">📝 说明书评阅</div>
@@ -697,7 +697,367 @@ user-select: none
   </div>
 </div>
 
-<!-- TAB 4: 减振器设计 -->
+<!-- TAB 4new: ⑤ 导向机构设计 -->
+<div class="content" id="tab7_guide">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔗</span>导向机构设计（横臂）</div>
+    <div class="info-box">麦弗逊悬架的导向机构由下横臂（控制臂）组成。横臂承受侧向力、纵向力，并通过球铰连接车轮转向节。</div>
+    <div class="grid2">
+      <div>
+        <div class="section-sub">横臂主要参数</div>
+        <div class="field"><label>横臂有效长度 L_arm（mm）</label><input type="number" id="L_arm" value="427"><div class="unit">横臂越长，轮距变化越小，推荐尽量增大</div></div>
+        <div class="field"><label>滑柱轴线与铅垂线夹角 γ（°）</label><input type="number" id="gamma_strut" value="16" step="1"><div class="unit">即减振器安装倾角，与α_d一致</div></div>
+        <div class="section-sub">导向套受力参数（减振器滑柱）</div>
+        <div class="field"><label>导向套长度 l_g（mm）</label><input type="number" id="l_guide" value="80"><div class="unit">导向套越长，受力越小</div></div>
+        <div class="field"><label>弹簧中心到滑柱轴线距离 e（mm）</label><input type="number" id="e_offset" value="30"><div class="unit">弹簧轴线偏置距离，麦弗逊特有结构</div></div>
+        <div class="field"><label>车轮中心到滑柱轴线距离 a（mm）</label><input type="number" id="a_dist" value="120"><div class="unit">确定导向套侧向力的力臂</div></div>
+      </div>
+      <div>
+        <div class="formula-box">
+          导向套侧向力分析（式7-xx）：<br>
+          <strong>N = (P_total × a + P_spring × e) / l_g</strong><br><br>
+          P_total — 车轮侧向总载荷 [N]<br>
+          P_spring — 弹簧轴向力（安装偏置产生） [N]<br>
+          a — 力臂（车轮中心到滑柱轴线）[mm]<br>
+          e — 弹簧偏置距离 [mm]<br>
+          l_g — 导向套长度 [mm]<br><br>
+          为减小侧向力 N 的措施：<br>
+          1. 增大导向套长度 l_g<br>
+          2. 减小偏置距离 a<br>
+          3. 将弹簧轴线外移（G点外伸）<br>
+          4. 弹簧与减振器轴线分离<br><br>
+          横臂受力：<br>
+          <strong>F_arm = G_wheel × (B/2) / L_arm</strong>
+        </div>
+      </div>
+    </div>
+    <div class="btn-bar"><button class="btn btn-primary" onclick="calcGuide()">🔄 计算导向机构受力</button></div>
+    <div id="guideResult" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon">🔵</span>主销参数（参考）</div>
+    <div class="grid3">
+      <div class="field"><label>主销后倾角 τ（°）</label><input type="number" id="tau_caster" value="3" step="0.5"><div class="unit">推荐 2°～4°，提高直线行驶稳定性</div></div>
+      <div class="field"><label>主销内倾角 σ（°）</label><input type="number" id="sigma_kpi" value="13" step="0.5"><div class="unit">推荐 11°～15°（麦弗逊较大）</div></div>
+      <div class="field"><label>车轮外倾角 γ_w（°）</label><input type="number" id="gamma_camber" value="-0.5" step="0.5"><div class="unit">推荐 −1°～+1°（静态外倾）</div></div>
+    </div>
+    <div class="info-box" style="margin-top:10px">
+      <strong>麦弗逊悬架主销几何特点：</strong>主销轴线由减振器上支点（车身安装点）至下横臂球铰确定，主销内倾角 σ 通常较大（11°～15°），以保证回正力矩。主销后倾角 τ 通过合理配置横臂轴线倾斜实现。
+    </div>
+  </div>
+
+  <!-- 侧倾中心高度计算（式7-35）-->
+  <div class="card">
+    <div class="card-title"><span class="icon">🎯</span>麦弗逊悬架侧倾中心高度计算（式 7-35）</div>
+    <div class="info-box-blue" style="margin-bottom:12px">
+      <strong>B₁、c、α、σ</strong> 已自动从本工具前面各模块引用（只读）；<strong>d、a、o、β</strong> 为侧倾中心专用参数，请补充输入后点击计算。
+    </div>
+    <div class="formula-box" style="margin-bottom:14px">
+      式(7-35)&ensp; h<sub>W</sub> = (B₁/2) × h<sub>P</sub> / (k·cosβ + d·tanσ + a)
+      &emsp;&emsp;
+      k = (c + o) / sin(α + β)
+      &emsp;
+      h<sub>P</sub> = k·sinβ + d
+    </div>
+    <div class="grid2">
+      <!-- 左：输入区 -->
+      <div>
+        <div class="section-sub">引用参数（自动同步，只读）</div>
+        <div class="grid2" style="gap:10px;margin-bottom:10px">
+          <div class="field">
+            <label>前轮距 B₁ <span style="color:#888;font-weight:400;font-size:11px">← Bf</span></label>
+            <input type="number" id="rc_B1" readonly tabindex="-1"
+              style="background:#eef2ff;color:#2d5a9e;border-color:#a0b8e8;cursor:default">
+            <div class="unit">mm</div>
+          </div>
+          <div class="field">
+            <label>横臂有效长度 c <span style="color:#888;font-weight:400;font-size:11px">← L_arm</span></label>
+            <input type="number" id="rc_c" readonly tabindex="-1"
+              style="background:#eef2ff;color:#2d5a9e;border-color:#a0b8e8;cursor:default">
+            <div class="unit">mm</div>
+          </div>
+          <div class="field">
+            <label>减振器倾角 α <span style="color:#888;font-weight:400;font-size:11px">← 滑柱夹角 γ</span></label>
+            <input type="number" id="rc_alpha" readonly tabindex="-1"
+              style="background:#eef2ff;color:#2d5a9e;border-color:#a0b8e8;cursor:default">
+            <div class="unit">°</div>
+          </div>
+          <div class="field">
+            <label>主销内倾角 σ <span style="color:#888;font-weight:400;font-size:11px">← 上方 σ</span></label>
+            <input type="number" id="rc_sigma" readonly tabindex="-1"
+              style="background:#eef2ff;color:#2d5a9e;border-color:#a0b8e8;cursor:default">
+            <div class="unit">°</div>
+          </div>
+        </div>
+        <div class="section-sub">补充输入参数</div>
+        <div class="grid2" style="gap:10px;margin-bottom:12px">
+          <div class="field">
+            <label>下铰点高度 d（mm）</label>
+            <input type="number" id="rc_d" value="150" step="1" min="0">
+            <div class="unit">下横臂内铰点距地面，推荐 100～300 mm</div>
+          </div>
+          <div class="field">
+            <label>偏移距离 a（mm）</label>
+            <input type="number" id="rc_a" value="100" step="1" min="0">
+            <div class="unit">轮接地点到纵轴线水平距，推荐 50～200 mm</div>
+          </div>
+          <div class="field">
+            <label>偏置量 o（mm）</label>
+            <input type="number" id="rc_o" value="20" step="1" min="0">
+            <div class="unit">活塞杆相对横臂外端偏移，推荐 0～50 mm</div>
+          </div>
+          <div class="field">
+            <label>下横臂仰角 β（°）</label>
+            <input type="number" id="rc_beta" value="3" step="0.1" min="0">
+            <div class="unit">横臂与水平面夹角（向上为正），推荐 0°～8°</div>
+          </div>
+        </div>
+        <div class="btn-bar">
+          <button class="btn btn-primary" onclick="calcRollCenter()">🎯 计算侧倾中心高度</button>
+        </div>
+        <div id="rcResult" style="margin-top:12px"></div>
+      </div>
+      <!-- 右：示意图 -->
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#2d5a9e;margin-bottom:6px;text-align:center">
+          图 7-50 &nbsp;麦弗逊式独立悬架侧倾中心 W 的确定
+        </div>
+        <svg viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg"
+          style="width:100%;max-width:480px;display:block;margin:0 auto;background:#f8faff;border:1px solid #c8d8f0;border-radius:6px">
+          <!-- 地面 -->
+          <line x1="10" y1="385" x2="510" y2="385" stroke="#aaa" stroke-width="2"/>
+          <line x1="10" y1="385" x2="20" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="50" y1="385" x2="60" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="90" y1="385" x2="100" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="130" y1="385" x2="140" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="170" y1="385" x2="180" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="210" y1="385" x2="220" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="250" y1="385" x2="260" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="290" y1="385" x2="300" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="330" y1="385" x2="340" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="370" y1="385" x2="380" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="410" y1="385" x2="420" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="450" y1="385" x2="460" y2="397" stroke="#999" stroke-width="1.5"/>
+          <line x1="490" y1="385" x2="500" y2="397" stroke="#999" stroke-width="1.5"/>
+          <!-- 车身 -->
+          <rect x="30" y="75" width="56" height="255" rx="5" fill="#dce8ff" stroke="#1a4a8a" stroke-width="2"/>
+          <text x="58" y="208" font-size="14" fill="#1a4a8a" text-anchor="middle" font-family="'Microsoft YaHei',sans-serif">车身</text>
+          <!-- 减振器 E→G（倾斜） -->
+          <circle cx="98" cy="108" r="6" fill="#e8873a" stroke="#fff" stroke-width="1.5"/>
+          <text x="107" y="106" font-size="14" fill="#e8873a" font-weight="bold" font-family="monospace">E</text>
+          <circle cx="140" cy="282" r="6" fill="#e85d04" stroke="#fff" stroke-width="1.5"/>
+          <text x="149" y="280" font-size="14" fill="#e85d04" font-weight="bold" font-family="monospace">G</text>
+          <line x1="98" y1="108" x2="140" y2="282" stroke="#e8873a" stroke-width="4"/>
+          <!-- E→G 垂线延长到极点P -->
+          <line x1="98" y1="108" x2="440" y2="190" stroke="#e8873a" stroke-width="1.5" stroke-dasharray="6,4"/>
+          <!-- 下横臂 D→G -->
+          <circle cx="90" cy="318" r="6" fill="#1a7c3a" stroke="#fff" stroke-width="1.5"/>
+          <text x="68" y="335" font-size="14" fill="#1a7c3a" font-family="monospace">D</text>
+          <line x1="90" y1="318" x2="140" y2="313" stroke="#1a7c3a" stroke-width="4"/>
+          <!-- 下横臂延长到极点P -->
+          <line x1="90" y1="318" x2="440" y2="190" stroke="#1a7c3a" stroke-width="1.5" stroke-dasharray="6,4"/>
+          <!-- 极点 P -->
+          <circle cx="440" cy="190" r="9" fill="#e8873a" stroke="#fff" stroke-width="2"/>
+          <text x="450" y="186" font-size="14" fill="#e8873a" font-weight="bold" font-family="monospace">P</text>
+          <!-- 车轮轮廓（参考） -->
+          <circle cx="140" cy="300" r="72" fill="none" stroke="#ccc" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <!-- 接地点 N -->
+          <circle cx="140" cy="385" r="5" fill="#e8873a"/>
+          <text x="126" y="410" font-size="14" fill="#e8873a" font-family="monospace">N</text>
+          <!-- P→N 连线 -->
+          <line x1="440" y1="190" x2="140" y2="385" stroke="#c0392b" stroke-width="2" stroke-dasharray="5,3"/>
+          <!-- 车辆纵轴线 -->
+          <line x1="280" y1="25" x2="280" y2="405" stroke="#888" stroke-width="1.5" stroke-dasharray="8,4"/>
+          <!-- 侧倾中心 W（P-N线与纵轴线的交点） -->
+          <!-- P(440,190)→N(140,385): y = 190+(385-190)/(140-440)*(x-440) = 190+195/(-300)*(x-440) -->
+          <!-- x=280: y = 190+195/(-300)*(280-440) = 190+195/(-300)*(-160) = 190+104 = 294 -->
+          <circle cx="280" cy="294" r="9" fill="#c0392b" stroke="#fff" stroke-width="2"/>
+          <text x="290" y="290" font-size="14" fill="#c0392b" font-weight="bold" font-family="monospace">W</text>
+          <!-- h_W 尺寸标注 -->
+          <line x1="498" y1="294" x2="498" y2="385" stroke="#e8873a" stroke-width="1.5"/>
+          <line x1="490" y1="294" x2="506" y2="294" stroke="#e8873a" stroke-width="1.5"/>
+          <line x1="490" y1="385" x2="506" y2="385" stroke="#e8873a" stroke-width="1.5"/>
+          <text x="476" y="344" font-size="13" fill="#e8873a" font-family="monospace"
+            transform="rotate(-90,476,344)">h_W</text>
+          <!-- B₁/2 尺寸标注 -->
+          <line x1="140" y1="28" x2="280" y2="28" stroke="#888" stroke-width="1.5"/>
+          <line x1="140" y1="21" x2="140" y2="35" stroke="#888" stroke-width="1.5"/>
+          <line x1="280" y1="21" x2="280" y2="35" stroke="#888" stroke-width="1.5"/>
+          <text x="210" y="20" font-size="13" fill="#666" text-anchor="middle" font-family="monospace">B₁/2</text>
+          <!-- a 标注 -->
+          <line x1="140" y1="410" x2="280" y2="410" stroke="#999" stroke-width="1.5"/>
+          <line x1="140" y1="404" x2="140" y2="416" stroke="#999" stroke-width="1.5"/>
+          <line x1="280" y1="404" x2="280" y2="416" stroke="#999" stroke-width="1.5"/>
+          <text x="210" y="420" font-size="13" fill="#888" text-anchor="middle" font-family="monospace">a</text>
+          <!-- 角度标注 -->
+          <text x="104" y="150" font-size="13" fill="#e8873a" font-family="monospace">α</text>
+          <text x="104" y="310" font-size="13" fill="#1a7c3a" font-family="monospace">β</text>
+          <!-- 90° 方框（EG与E处垂线） -->
+          <rect x="96" y="106" width="10" height="10" fill="none" stroke="#e8873a" stroke-width="1.2"/>
+        </svg>
+        <div style="font-size:11px;color:#888;text-align:center;margin-top:6px;line-height:1.6">
+          P — 减振器轴线垂线与下横臂延长线的交点（极点）<br>
+          W — PN 连线与车辆纵轴线的交点（侧倾中心）
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab7_guide -->
+
+<!-- TAB 5new: ⑥ 导向机构运动学仿真 -->
+<div class="content" id="tab6_kin">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔗</span>导向机构运动学仿真</div>
+    <div class="info-box">
+      基于麦弗逊悬架4-DOF约束求解器，复现《汽车设计》图7-63。输入滑柱副上下端、LCA前/后/外铰点及车轮中心坐标，可计算车轮跳动全程的主销内倾角、外倾角、主销后倾角及半轮距变化曲线，并支持多臂长比例对比分析。图表可导出为白底PNG（Word适用）。
+    </div>
+  </div>
+  <div class="km-wrap">
+    <div class="km-main">
+      <div class="km-sidebar" id="km-panel-params">
+        <div class="km-section">
+          <div class="km-section-title">滑柱副上端球铰</div>
+          <div class="km-point-note">strut_upper — 固定于车身</div>
+          <div class="km-xyz-grid">
+            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="su_x" value="0" step="1"></div>
+            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="su_y" value="-600" step="1"></div>
+            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="su_z" value="800" step="1"></div>
+          </div>
+          <div class="km-xyz-hint">X=纵向 · Y=横向(负=外) · Z=垂向(正=上)</div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">滑柱副下端连接点</div>
+          <div class="km-point-note">strut_lower — 固定于转向节</div>
+          <div class="km-xyz-grid">
+            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="sl_x" value="0" step="1"></div>
+            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="sl_y" value="-650" step="1"></div>
+            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="sl_z" value="450" step="1"></div>
+          </div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">LCA 前铰点</div>
+          <div class="km-point-note">arm_front — 与副车架连接</div>
+          <div class="km-xyz-grid">
+            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="af_x" value="-200" step="1"></div>
+            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="af_y" value="-400" step="1"></div>
+            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="af_z" value="205" step="1"></div>
+          </div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">LCA 后铰点</div>
+          <div class="km-point-note">arm_rear — 与副车架连接</div>
+          <div class="km-xyz-grid">
+            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="ar_x" value="200" step="1"></div>
+            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="ar_y" value="-390" step="1"></div>
+            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="ar_z" value="220" step="1"></div>
+          </div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">LCA 外球头（下铰点）</div>
+          <div class="km-point-note">arm_out — 与转向节下端连接</div>
+          <div class="km-xyz-grid">
+            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="ao_x" value="-30" step="1"></div>
+            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="ao_y" value="-700" step="1"></div>
+            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="ao_z" value="180" step="1"></div>
+          </div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">车轮中心</div>
+          <div class="km-point-note">wheel_center — 初始静态位置</div>
+          <div class="km-xyz-grid">
+            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="wc_x" value="0" step="1"></div>
+            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="wc_y" value="-800" step="1"></div>
+            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="wc_z" value="300" step="1"></div>
+          </div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">LCA 有效臂长曲线（× l₁基准）</div>
+          <div id="km-scale-rows"></div>
+          <div class="km-xyz-hint">比例值 × l₁基准长 = 实际有效臂长</div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">车轮跳动范围</div>
+          <div class="km-param-grid">
+            <div class="km-param-item"><label>Z最小值 (mm)</label><input type="number" id="z_min" value="-100" step="10"></div>
+            <div class="km-param-item"><label>Z最大值 (mm)</label><input type="number" id="z_max" value="100" step="10"></div>
+            <div class="km-param-item"><label>计算点数</label><input type="number" id="z_pts" value="201" min="51" max="601" step="50"></div>
+          </div>
+        </div>
+        <div class="km-section">
+          <div class="km-section-title">推导量（只读）</div>
+          <div class="km-derived-grid">
+            <div class="km-derived-row"><span class="km-derived-label">l₁基准有效臂长</span><span class="km-derived-val" id="d_l1">—</span></div>
+            <div class="km-derived-row"><span class="km-derived-label">初始主销内倾 β₀</span><span class="km-derived-val" id="d_beta0">—</span></div>
+            <div class="km-derived-row"><span class="km-derived-label">初始主销后倾 γ₀</span><span class="km-derived-val" id="d_gamma0">—</span></div>
+            <div class="km-derived-row"><span class="km-derived-label">初始半轮距 By₀</span><span class="km-derived-val" id="d_by0">—</span></div>
+            <div class="km-derived-row"><span class="km-derived-label">滑柱初始长度</span><span class="km-derived-val" id="d_strut">—</span></div>
+            <div class="km-derived-row"><span class="km-derived-label">主销轴与垂向夹角</span><span class="km-derived-val" id="d_kplen">—</span></div>
+          </div>
+          <div class="km-override-title">自定义覆盖（可选）</div>
+          <div class="km-override-hint">默认引用推导值；直接修改可覆盖（变为琥珀色）。双击恢复自动。</div>
+          <div class="km-override-grid">
+            <div class="km-override-row"><span class="km-override-label">l₁基准臂长 (mm)</span><input type="number" class="km-override-input" id="ov_l1" data-auto="1" step="0.1"></div>
+            <div class="km-override-row"><span class="km-override-label">初始 β₀ (°)</span><input type="number" class="km-override-input" id="ov_beta0" data-auto="1" step="0.01"></div>
+            <div class="km-override-row"><span class="km-override-label">初始 γ₀ (°)</span><input type="number" class="km-override-input" id="ov_gamma0" data-auto="1" step="0.01"></div>
+            <div class="km-override-row"><span class="km-override-label">初始 By₀ (cm)</span><input type="number" class="km-override-input" id="ov_by0" data-auto="1" step="0.01"></div>
+            <div class="km-override-row"><span class="km-override-label">滑柱初始长度 (mm)</span><input type="number" class="km-override-input" id="ov_strut" data-auto="1" step="0.1"></div>
+          </div>
+        </div>
+        <button class="km-btn-compute" id="km-btn-run" onclick="kmRunSim()">▶ 开始计算</button>
+        <div class="km-btn-row">
+          <button class="km-btn-sm" onclick="kmResetDefaults()">↺ 恢复默认</button>
+          <button class="km-btn-sm" onclick="kmExportPNG()">↓ 导出全部图（Word适用）</button>
+        </div>
+        <div class="km-status-bar" id="km-status">就绪。修改硬点后点击"开始计算"。</div>
+      </div>
+      <div class="km-chart-area" id="km-panel-charts">
+        <!-- 第一行：主销内倾角 + 车轮外倾角 -->
+        <div class="km-chart-row">
+          <div class="km-chart-wrap">
+            <div class="km-chart-header">
+              <div class="km-chart-title">主销内倾角 β / °</div>
+              <button class="km-btn-dl" onclick="kmDownloadChart('c-beta','主销内倾角_beta')">↓ 下载</button>
+            </div>
+            <canvas class="km-plot" id="c-beta"></canvas>
+          </div>
+          <div class="km-chart-wrap" style="border-right:none;">
+            <div class="km-chart-header">
+              <div class="km-chart-title">车轮外倾角 α / °</div>
+              <button class="km-btn-dl" onclick="kmDownloadChart('c-alpha','外倾角_alpha')">↓ 下载</button>
+            </div>
+            <canvas class="km-plot" id="c-alpha"></canvas>
+          </div>
+        </div>
+        <!-- 第二行：主销后倾角 + 半轮距 -->
+        <div class="km-chart-row">
+          <div class="km-chart-wrap">
+            <div class="km-chart-header">
+              <div class="km-chart-title">主销后倾角 γ / °</div>
+              <button class="km-btn-dl" onclick="kmDownloadChart('c-gamma','主销后倾角_gamma')">↓ 下载</button>
+            </div>
+            <canvas class="km-plot" id="c-gamma"></canvas>
+          </div>
+          <div class="km-chart-wrap" style="border-right:none;">
+            <div class="km-chart-header">
+              <div class="km-chart-title">半轮距 B<sub>y</sub> / cm</div>
+              <button class="km-btn-dl" onclick="kmDownloadChart('c-by','半轮距_By')">↓ 下载</button>
+            </div>
+            <canvas class="km-plot" id="c-by"></canvas>
+          </div>
+        </div>
+        <div class="km-legend" id="km-legend"></div>
+        <div class="km-summary-bar">
+          <table class="km-summary-table" id="km-summary-tbl">
+            <tr><th>曲线</th><th colspan="5">— 请先点击"开始计算" —</th></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 6new: ⑦ 减振器设计 -->
 <div class="content" id="tab4">
   <div class="card">
     <div class="card-title"><span class="icon">🔧</span>筒式减振器设计</div>
@@ -1079,208 +1439,6 @@ user-select: none
 </div>
 
 
-<!-- TAB 6: ⑦ 导向机构设计 -->
-<div class="content" id="tab7_guide">
-  <div class="card">
-    <div class="card-title"><span class="icon">🔗</span>导向机构设计（横臂）</div>
-    <div class="info-box">麦弗逊悬架的导向机构由下横臂（控制臂）组成。横臂承受侧向力、纵向力，并通过球铰连接车轮转向节。</div>
-    <div class="grid2">
-      <div>
-        <div class="section-sub">横臂主要参数</div>
-        <div class="field"><label>横臂有效长度 L_arm（mm）</label><input type="number" id="L_arm" value="427"><div class="unit">横臂越长，轮距变化越小，推荐尽量增大</div></div>
-        <div class="field"><label>滑柱轴线与铅垂线夹角 γ（°）</label><input type="number" id="gamma_strut" value="16" step="1"><div class="unit">即减振器安装倾角，与α_d一致</div></div>
-        <div class="section-sub">导向套受力参数（减振器滑柱）</div>
-        <div class="field"><label>导向套长度 l_g（mm）</label><input type="number" id="l_guide" value="80"><div class="unit">导向套越长，受力越小</div></div>
-        <div class="field"><label>弹簧中心到滑柱轴线距离 e（mm）</label><input type="number" id="e_offset" value="30"><div class="unit">弹簧轴线偏置距离，麦弗逊特有结构</div></div>
-        <div class="field"><label>车轮中心到滑柱轴线距离 a（mm）</label><input type="number" id="a_dist" value="120"><div class="unit">确定导向套侧向力的力臂</div></div>
-      </div>
-      <div>
-        <div class="formula-box">
-          导向套侧向力分析（式7-xx）：<br>
-          <strong>N = (P_total × a + P_spring × e) / l_g</strong><br><br>
-          P_total — 车轮侧向总载荷 [N]<br>
-          P_spring — 弹簧轴向力（安装偏置产生） [N]<br>
-          a — 力臂（车轮中心到滑柱轴线）[mm]<br>
-          e — 弹簧偏置距离 [mm]<br>
-          l_g — 导向套长度 [mm]<br><br>
-          为减小侧向力 N 的措施：<br>
-          1. 增大导向套长度 l_g<br>
-          2. 减小偏置距离 a<br>
-          3. 将弹簧轴线外移（G点外伸）<br>
-          4. 弹簧与减振器轴线分离<br><br>
-          横臂受力：<br>
-          <strong>F_arm = G_wheel × (B/2) / L_arm</strong>
-        </div>
-      </div>
-    </div>
-    <div class="btn-bar"><button class="btn btn-primary" onclick="calcGuide()">🔄 计算导向机构受力</button></div>
-    <div id="guideResult" style="margin-top:14px"></div>
-  </div>
-  <div class="card">
-    <div class="card-title"><span class="icon">🔵</span>主销参数（参考）</div>
-    <div class="grid3">
-      <div class="field"><label>主销后倾角 τ（°）</label><input type="number" id="tau_caster" value="3" step="0.5"><div class="unit">推荐 2°～4°，提高直线行驶稳定性</div></div>
-      <div class="field"><label>主销内倾角 σ（°）</label><input type="number" id="sigma_kpi" value="13" step="0.5"><div class="unit">推荐 11°～15°（麦弗逊较大）</div></div>
-      <div class="field"><label>车轮外倾角 γ_w（°）</label><input type="number" id="gamma_camber" value="-0.5" step="0.5"><div class="unit">推荐 −1°～+1°（静态外倾）</div></div>
-    </div>
-    <div class="info-box" style="margin-top:10px">
-      <strong>麦弗逊悬架主销几何特点：</strong>主销轴线由减振器上支点（车身安装点）至下横臂球铰确定，主销内倾角 σ 通常较大（11°～15°），以保证回正力矩。主销后倾角 τ 通过合理配置横臂轴线倾斜实现。
-    </div>
-  </div>
-</div>
-
-<!-- TAB 7: ⑧ 导向机构运动学仿真 -->
-<div class="content" id="tab6_kin">
-  <div class="card">
-    <div class="card-title"><span class="icon">🔗</span>导向机构运动学仿真</div>
-    <div class="info-box">
-      基于麦弗逊悬架4-DOF约束求解器，复现《汽车设计》图7-63。输入滑柱副上下端、LCA前/后/外铰点及车轮中心坐标，可计算车轮跳动全程的主销内倾角、外倾角、主销后倾角及半轮距变化曲线，并支持多臂长比例对比分析。图表可导出为白底PNG（Word适用）。
-    </div>
-  </div>
-  <div class="km-wrap">
-    <div class="km-main">
-      <div class="km-sidebar" id="km-panel-params">
-        <div class="km-section">
-          <div class="km-section-title">滑柱副上端球铰</div>
-          <div class="km-point-note">strut_upper — 固定于车身</div>
-          <div class="km-xyz-grid">
-            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="su_x" value="0" step="1"></div>
-            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="su_y" value="-600" step="1"></div>
-            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="su_z" value="800" step="1"></div>
-          </div>
-          <div class="km-xyz-hint">X=纵向 · Y=横向(负=外) · Z=垂向(正=上)</div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">滑柱副下端连接点</div>
-          <div class="km-point-note">strut_lower — 固定于转向节</div>
-          <div class="km-xyz-grid">
-            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="sl_x" value="0" step="1"></div>
-            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="sl_y" value="-650" step="1"></div>
-            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="sl_z" value="450" step="1"></div>
-          </div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">LCA 前铰点</div>
-          <div class="km-point-note">arm_front — 与副车架连接</div>
-          <div class="km-xyz-grid">
-            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="af_x" value="-200" step="1"></div>
-            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="af_y" value="-400" step="1"></div>
-            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="af_z" value="205" step="1"></div>
-          </div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">LCA 后铰点</div>
-          <div class="km-point-note">arm_rear — 与副车架连接</div>
-          <div class="km-xyz-grid">
-            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="ar_x" value="200" step="1"></div>
-            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="ar_y" value="-390" step="1"></div>
-            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="ar_z" value="220" step="1"></div>
-          </div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">LCA 外球头（下铰点）</div>
-          <div class="km-point-note">arm_out — 与转向节下端连接</div>
-          <div class="km-xyz-grid">
-            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="ao_x" value="-30" step="1"></div>
-            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="ao_y" value="-700" step="1"></div>
-            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="ao_z" value="180" step="1"></div>
-          </div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">车轮中心</div>
-          <div class="km-point-note">wheel_center — 初始静态位置</div>
-          <div class="km-xyz-grid">
-            <div class="km-xyz-item"><label>X (mm)</label><input type="number" id="wc_x" value="0" step="1"></div>
-            <div class="km-xyz-item"><label>Y (mm)</label><input type="number" id="wc_y" value="-800" step="1"></div>
-            <div class="km-xyz-item"><label>Z (mm)</label><input type="number" id="wc_z" value="300" step="1"></div>
-          </div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">LCA 有效臂长曲线（× l₁基准）</div>
-          <div id="km-scale-rows"></div>
-          <div class="km-xyz-hint">比例值 × l₁基准长 = 实际有效臂长</div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">车轮跳动范围</div>
-          <div class="km-param-grid">
-            <div class="km-param-item"><label>Z最小值 (mm)</label><input type="number" id="z_min" value="-100" step="10"></div>
-            <div class="km-param-item"><label>Z最大值 (mm)</label><input type="number" id="z_max" value="100" step="10"></div>
-            <div class="km-param-item"><label>计算点数</label><input type="number" id="z_pts" value="201" min="51" max="601" step="50"></div>
-          </div>
-        </div>
-        <div class="km-section">
-          <div class="km-section-title">推导量（只读）</div>
-          <div class="km-derived-grid">
-            <div class="km-derived-row"><span class="km-derived-label">l₁基准有效臂长</span><span class="km-derived-val" id="d_l1">—</span></div>
-            <div class="km-derived-row"><span class="km-derived-label">初始主销内倾 β₀</span><span class="km-derived-val" id="d_beta0">—</span></div>
-            <div class="km-derived-row"><span class="km-derived-label">初始主销后倾 γ₀</span><span class="km-derived-val" id="d_gamma0">—</span></div>
-            <div class="km-derived-row"><span class="km-derived-label">初始半轮距 By₀</span><span class="km-derived-val" id="d_by0">—</span></div>
-            <div class="km-derived-row"><span class="km-derived-label">滑柱初始长度</span><span class="km-derived-val" id="d_strut">—</span></div>
-            <div class="km-derived-row"><span class="km-derived-label">主销轴与垂向夹角</span><span class="km-derived-val" id="d_kplen">—</span></div>
-          </div>
-          <div class="km-override-title">自定义覆盖（可选）</div>
-          <div class="km-override-hint">默认引用推导值；直接修改可覆盖（变为琥珀色）。双击恢复自动。</div>
-          <div class="km-override-grid">
-            <div class="km-override-row"><span class="km-override-label">l₁基准臂长 (mm)</span><input type="number" class="km-override-input" id="ov_l1" data-auto="1" step="0.1"></div>
-            <div class="km-override-row"><span class="km-override-label">初始 β₀ (°)</span><input type="number" class="km-override-input" id="ov_beta0" data-auto="1" step="0.01"></div>
-            <div class="km-override-row"><span class="km-override-label">初始 γ₀ (°)</span><input type="number" class="km-override-input" id="ov_gamma0" data-auto="1" step="0.01"></div>
-            <div class="km-override-row"><span class="km-override-label">初始 By₀ (cm)</span><input type="number" class="km-override-input" id="ov_by0" data-auto="1" step="0.01"></div>
-            <div class="km-override-row"><span class="km-override-label">滑柱初始长度 (mm)</span><input type="number" class="km-override-input" id="ov_strut" data-auto="1" step="0.1"></div>
-          </div>
-        </div>
-        <button class="km-btn-compute" id="km-btn-run" onclick="kmRunSim()">▶ 开始计算</button>
-        <div class="km-btn-row">
-          <button class="km-btn-sm" onclick="kmResetDefaults()">↺ 恢复默认</button>
-          <button class="km-btn-sm" onclick="kmExportPNG()">↓ 导出全部图（Word适用）</button>
-        </div>
-        <div class="km-status-bar" id="km-status">就绪。修改硬点后点击"开始计算"。</div>
-      </div>
-      <div class="km-chart-area" id="km-panel-charts">
-        <!-- 第一行：主销内倾角 + 车轮外倾角 -->
-        <div class="km-chart-row">
-          <div class="km-chart-wrap">
-            <div class="km-chart-header">
-              <div class="km-chart-title">主销内倾角 β / °</div>
-              <button class="km-btn-dl" onclick="kmDownloadChart('c-beta','主销内倾角_beta')">↓ 下载</button>
-            </div>
-            <canvas class="km-plot" id="c-beta"></canvas>
-          </div>
-          <div class="km-chart-wrap" style="border-right:none;">
-            <div class="km-chart-header">
-              <div class="km-chart-title">车轮外倾角 α / °</div>
-              <button class="km-btn-dl" onclick="kmDownloadChart('c-alpha','外倾角_alpha')">↓ 下载</button>
-            </div>
-            <canvas class="km-plot" id="c-alpha"></canvas>
-          </div>
-        </div>
-        <!-- 第二行：主销后倾角 + 半轮距 -->
-        <div class="km-chart-row">
-          <div class="km-chart-wrap">
-            <div class="km-chart-header">
-              <div class="km-chart-title">主销后倾角 γ / °</div>
-              <button class="km-btn-dl" onclick="kmDownloadChart('c-gamma','主销后倾角_gamma')">↓ 下载</button>
-            </div>
-            <canvas class="km-plot" id="c-gamma"></canvas>
-          </div>
-          <div class="km-chart-wrap" style="border-right:none;">
-            <div class="km-chart-header">
-              <div class="km-chart-title">半轮距 B<sub>y</sub> / cm</div>
-              <button class="km-btn-dl" onclick="kmDownloadChart('c-by','半轮距_By')">↓ 下载</button>
-            </div>
-            <canvas class="km-plot" id="c-by"></canvas>
-          </div>
-        </div>
-        <div class="km-legend" id="km-legend"></div>
-        <div class="km-summary-bar">
-          <table class="km-summary-table" id="km-summary-tbl">
-            <tr><th>曲线</th><th colspan="5">— 请先点击"开始计算" —</th></tr>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- TAB 7: 汇总报告 -->
 <div class="content" id="tab7_summary">
   <div class="card">
@@ -1307,7 +1465,7 @@ user-select: none
       ① <strong>悬架主要参数（25分）</strong>：偏频选取、静挠度、动挠度、悬架刚度、工作行程<br>
       ② <strong>螺旋弹簧设计（25分）</strong>：标准丝径、切应力校核、高径比、弹簧-悬架刚度匹配<br>
       ③ <strong>减振器设计（20分）</strong>：阻尼系数ξ、总阻尼力系数、标准工作缸径<br>
-      ④ <strong>导向机构（20分）</strong>：主销三角参数合理性、设计完整性<br>
+      ④ <strong>导向机构（20分）</strong>：主销三角参数合理性、侧倾中心高度计算、设计完整性<br>
       ⑤ <strong>整体（10分）</strong>：各模块完成情况与设计一致性<br><br>
       <strong>注意：</strong>请先完成各标签页的计算，再生成评分报告。
     </div>
@@ -1453,6 +1611,13 @@ function scoreSuspReport(text) {
   const D_val  = state.D_std || 0;
   const tau_caster_val = parseFloat(document.getElementById('tau_caster')?.value)||0;
   const sigma_kpi_val  = parseFloat(document.getElementById('sigma_kpi')?.value)||0;
+  // 侧倾中心高度 h_W（从计算结果中读取）
+  let hw_review_val = 0;
+  const rcElRev = document.getElementById('rcResult');
+  if (rcElRev && rcElRev.querySelector('.result-highlight')) {
+    const mRev = rcElRev.textContent.match(/h_W\s*[=＝]\s*([\d.]+)/);
+    if (mRev) hw_review_val = parseFloat(mRev[1]) || 0;
+  }
 
   const suspParams = [
     { name:'悬架偏频 n',      kws:['偏频','固有频率','n\\s*=','Hz'],          val:n_val,  unit:'Hz',    tol:0.05, max:7 },
@@ -1465,6 +1630,8 @@ function scoreSuspReport(text) {
     { name:'工作缸径 D',      kws:['工作缸径','缸径','活塞直径','D\\s*=.*mm'],val:D_val,  unit:'mm',    tol:0.05, max:7 },
     { name:'主销后倾角 τ',    kws:['后倾角','主销后倾','caster'],             val:tau_caster_val, unit:'°', tol:0.10, max:7 },
     { name:'主销内倾角 σ',    kws:['内倾角','主销内倾','KPI','kpi'],          val:sigma_kpi_val,  unit:'°', tol:0.10, max:7 },
+    { name:'侧倾中心高度 h_W',kws:['侧倾中心','h_W','h_w','侧倾中心高度','roll center'],
+                                                                               val:hw_review_val,  unit:'mm', tol:0.10, max:7 },
   ];
 
   suspParams.forEach(p => {
@@ -2078,11 +2245,22 @@ function calcSuspensionScore() {
   const caster_ok  = tau_caster>=2&&tau_caster<=4;
   const kpi_ok     = sigma_kpi>=11&&sigma_kpi<=15;
   const camber_ok  = gamma_camber>=-1&&gamma_camber<=1;
-  // 主销后倾角(4分) + 主销内倾角(6分) + 车轮外倾角(4分) + 导向机构完整(6分)
+  // 主销后倾角(4分) + 主销内倾角(6分) + 车轮外倾角(4分) + 侧倾中心高度(4分) + 导向机构完整(2分)
   const pin_score  = (caster_ok?4:0)+(kpi_ok?6:0)+(camber_ok?4:0);
-  const guide_complete = (state.fc>0?3:0)+(state.D_std>0?3:0);
+  // 侧倾中心高度 h_W（4分）：已计算且在合理范围内
+  const rcEl = document.getElementById('rcResult');
+  let hw_score = 0, hw_val = null, hw_ok = false;
+  if (rcEl && rcEl.querySelector('.result-highlight')) {
+    const m = rcEl.textContent.match(/h_W\s*[=＝]\s*([\d.]+)/);
+    if (m) {
+      hw_val = parseFloat(m[1]);
+      hw_ok  = !isNaN(hw_val) && hw_val >= 0 && hw_val <= 150;
+      hw_score = !isNaN(hw_val) ? (hw_ok ? 4 : 2) : 0;
+    }
+  }
+  const guide_complete = (state.fc>0?1:0)+(state.D_std>0?1:0);
 
-  sc.s4 = Math.min(20, Math.round(pin_score + guide_complete));
+  sc.s4 = Math.min(20, Math.round(pin_score + hw_score + guide_complete));
   total += sc.s4;
 
   // ── 5. 整体（10分）──
@@ -2141,7 +2319,8 @@ function calcSuspensionScore() {
         <tr><td>主销后倾角 τ 范围</td><td>τ = ${tau_caster}°</td><td>2°~4°（4分）</td><td>${caster_ok?4:0}/4</td></tr>
         <tr><td>主销内倾角 σ 范围</td><td>σ = ${sigma_kpi}°</td><td>11°~15°（6分）</td><td>${kpi_ok?6:0}/6</td></tr>
         <tr><td>车轮外倾角 γ 范围</td><td>γ = ${gamma_camber}°</td><td>-1°~+1°（4分）</td><td>${camber_ok?4:0}/4</td></tr>
-        <tr><td>导向机构设计完整性</td><td>${guide_complete===6?'✓ 完整':'部分未完成'}</td><td>弹簧+减振器均完成（6分）</td><td>${guide_complete}/6</td></tr>
+        <tr><td>侧倾中心高度计算</td><td>${hw_val!==null?'h_W = '+hw_val.toFixed(2)+' mm':'✗ 未计算'}</td><td>已计算且 0~150mm（4分）；已计算超范围（2分）</td><td>${hw_score}/4</td></tr>
+        <tr><td>导向机构设计完整性</td><td>${guide_complete===2?'✓ 完整':'部分未完成'}</td><td>悬架+减振器均完成（2分）</td><td>${guide_complete}/2</td></tr>
 
         <tr><td><b>⑤ 整体（共10分）</b></td><td colspan="2"></td><td><b>${sc.s5}/10</b></td></tr>
         <tr><td>各模块均完成计算</td><td>${overall_score===10?'✓ 全部完成':overall_score>=6?'大部分完成':'部分未计算'}</td><td>5个子模块各2分（10分）</td><td>${overall_score}/10</td></tr>
@@ -2154,7 +2333,7 @@ function calcSuspensionScore() {
         ${sc.s1<17?'📌 <b>悬架主要参数不足：</b>偏频 n 应在推荐范围内，请按 fc=g/(4π²n²) 正确推导静挠度，动挠度宜取 70~90 mm。<br>':''}
         ${sc.s2<17?'📌 <b>弹簧设计需改进：</b>丝径 d 应从标准系列中选取，切应力需满足 τ≤[τ]，并调整圈数使弹簧刚度 Cs·cos²α_s ≈ 悬架刚度 C。<br>':''}
         ${sc.s3<13?'📌 <b>减振器设计需改进：</b>相对阻尼系数 ξ 推荐 0.25~0.35，工作缸径须从标准系列（30/32/35/38/40/42/45/50mm）中选取。<br>':''}
-        ${sc.s4<13?'📌 <b>导向机构参数需检查：</b>主销后倾角建议 2°~4°，内倾角 11°~15°，车轮静态外倾角 -1°~+1°。<br>':''}
+        ${sc.s4<13?'📌 <b>导向机构参数需检查：</b>主销后倾角建议 2°~4°，内倾角 11°~15°，车轮静态外倾角 -1°~+1°；完成侧倾中心高度计算（h_W 应在 0~150 mm 范围内）。<br>':''}
         ${sc.s5<7?'📌 <b>部分模块未完成计算：</b>请确保悬架参数、弹簧、减振器、导向机构各模块均完成计算后再评分。<br>':''}
         ${total>=80?'✅ 整体设计质量良好，各项参数均达到课程设计要求，请继续完善设计说明书。':''}
       </div>
@@ -2242,7 +2421,7 @@ function sv(id) { return document.getElementById(id).value; }
 function switchTab(i) {
   document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('active', i===j));
   document.querySelectorAll('.content').forEach((c,j) => c.classList.toggle('active', i===j));
-  if (i === 5) { syncDamperToSim(); }
+  if (i === 7) { syncDamperToSim(); }
   if (i === 8) { calcAll(); generateSummary(); }
   if (i === 9) { calcAll(); }
   if (i === 10) { calcAll(); }
@@ -2648,6 +2827,21 @@ function generateSummary() {
       <tr><td>工作缸内径（标准）</td><td>D</td><td>${state.D_std}</td><td>mm</td></tr>
       <tr><td>活塞杆直径</td><td>d_rod</td><td>${state.d_rod}</td><td>mm</td></tr>
       ` : ''}
+      <tr><td rowspan="${
+          3 +
+          (()=>{ const hW_val = parseFloat(document.getElementById('rcResult')?.querySelector('.result-highlight')?.textContent?.match(/[\d.]+/)?.[0])||null; return hW_val!==null?1:0; })()
+        }"><b>导向机构</b></td>
+        <td>主销后倾角</td><td>τ</td><td>${gv('tau_caster').toFixed(1)}</td><td>°</td></tr>
+      <tr><td>主销内倾角</td><td>σ</td><td>${gv('sigma_kpi').toFixed(1)}</td><td>°</td></tr>
+      <tr><td>车轮静态外倾角</td><td>γ_w</td><td>${gv('gamma_camber').toFixed(1)}</td><td>°</td></tr>
+      ${(()=>{
+          const rcEl = document.getElementById('rcResult');
+          if(!rcEl) return '';
+          const m = rcEl.textContent.match(/h_W\s*[=＝]\s*([\d.]+)/);
+          const hW = m ? parseFloat(m[1]) : null;
+          if(hW === null || isNaN(hW)) return '';
+          return `<tr><td>侧倾中心高度</td><td>h_W</td><td>${hW.toFixed(2)}</td><td>mm</td></tr>`;
+      })()}
     </table>
   `;
   document.getElementById('summaryContent').innerHTML = summaryHtml;
@@ -3403,6 +3597,86 @@ function simDownloadPng(containerId, filename) {
   img.src = url;
 }
 
+// ================== 侧倾中心高度计算（式7-35）==================
+function syncRollCenterInputs() {
+  var el;
+  el = document.getElementById('rc_B1');    if(el) el.value = gv('trackf') || '';
+  el = document.getElementById('rc_c');     if(el) el.value = gv('L_arm')  || '';
+  el = document.getElementById('rc_alpha'); if(el) el.value = gv('gamma_strut') || '';
+  el = document.getElementById('rc_sigma'); if(el) el.value = gv('sigma_kpi')   || '';
+}
+
+function calcRollCenter() {
+  syncRollCenterInputs();
+
+  var B1    = gv('rc_B1');
+  var a     = gv('rc_a');
+  var d     = gv('rc_d');
+  var c     = gv('rc_c');
+  var o     = gv('rc_o');
+  var alpha = gv('rc_alpha');
+  var beta  = gv('rc_beta');
+  var sigma = gv('rc_sigma');
+  var res   = document.getElementById('rcResult');
+
+  if ([B1, a, d, c, o, alpha, beta, sigma].some(isNaN) ||
+      [B1, c].some(v => v <= 0)) {
+    res.innerHTML = '<div class="info-box" style="color:#c0392b;border-color:#c0392b">⚠ 请检查所有输入值（B₁、c 不能为 0）</div>';
+    return;
+  }
+
+  var toRad  = function(deg){ return deg * Math.PI / 180; };
+  var sinAB  = Math.sin(toRad(alpha + beta));
+
+  if (Math.abs(sinAB) < 1e-6) {
+    res.innerHTML = '<div class="info-box" style="color:#c0392b;border-color:#c0392b">⚠ α + β 不能为 0°（分母为零）</div>';
+    return;
+  }
+
+  var k     = (c + o) / sinAB;
+  var hP    = k * Math.sin(toRad(beta)) + d;
+  var denom = k * Math.cos(toRad(beta)) + d * Math.tan(toRad(sigma)) + a;
+
+  if (Math.abs(denom) < 1e-6) {
+    res.innerHTML = '<div class="info-box" style="color:#c0392b;border-color:#c0392b">⚠ 分母为零，请检查参数组合</div>';
+    return;
+  }
+
+  var hW = (B1 / 2) * hP / denom;
+
+  var evalColor, evalText;
+  if (hW < 0) {
+    evalColor = '#c0392b';
+    evalText  = '⚠ h_W 为负值，侧倾中心在地面以下，请核对参数';
+  } else if (hW <= 120) {
+    evalColor = '#1a7c3a';
+    evalText  = '✅ 在典型乘用车前悬架允许范围内（0～120 mm）';
+  } else if (hW <= 150) {
+    evalColor = '#1a7c3a';
+    evalText  = '✅ 在典型乘用车后悬架允许范围内（80～150 mm）';
+  } else {
+    evalColor = '#d48806';
+    evalText  = '⚠ h_W 偏大（>150 mm），侧倾中心较高，注意轮距变化对轮胎磨损的影响';
+  }
+
+  res.innerHTML =
+    '<div class="result-highlight">' +
+      '<div style="font-size:15px;font-weight:700;color:var(--blue);margin-bottom:10px">' +
+        '侧倾中心高度 h<sub>W</sub> = ' +
+        '<span style="color:var(--green);font-size:20px;margin-left:4px">' + hW.toFixed(2) + '</span>' +
+        '<span style="font-size:13px;color:#888;margin-left:4px">mm</span>' +
+      '</div>' +
+      '<table class="result-table" style="font-size:12px">' +
+        '<tr><th>中间量</th><th>公式</th><th>数值</th></tr>' +
+        '<tr><td>k</td><td>(c + o) / sin(α + β)</td><td>' + k.toFixed(4) + ' mm</td></tr>' +
+        '<tr><td>h<sub>P</sub>（极点高度）</td><td>k·sinβ + d</td><td>' + hP.toFixed(4) + ' mm</td></tr>' +
+        '<tr><td>分母</td><td>k·cosβ + d·tanσ + a</td><td>' + denom.toFixed(4) + ' mm</td></tr>' +
+        '<tr><td>B₁/2</td><td>—</td><td>' + (B1/2).toFixed(1) + ' mm</td></tr>' +
+      '</table>' +
+      '<div style="margin-top:8px;font-size:12px;font-weight:600;color:' + evalColor + '">' + evalText + '</div>' +
+    '</div>';
+}
+
 // ================== 初始化 ==================
 window.onload = function() {
   // 显示学生登录框，登录后才触发calcAll
@@ -3415,6 +3689,12 @@ window.onload = function() {
   document.getElementById('studentName').addEventListener('keydown', e=>{ if(e.key==='Enter') submitLogin(); });
   document.getElementById('studentId').addEventListener('keydown', e=>{ if(e.key==='Enter') submitLogin(); });
   document.getElementById('teacherPassword').addEventListener('keydown', e=>{ if(e.key==='Enter') submitTeacherLogin(); });
+  // 初始同步侧倾中心引用字段，并监听源字段变化
+  syncRollCenterInputs();
+  ['trackf','L_arm','gamma_strut','sigma_kpi'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', syncRollCenterInputs);
+  });
 };
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
@@ -3426,7 +3706,6 @@ e.preventDefault();
 return false;
 }
 });
-
 </script>
 <script>
   document.addEventListener('contextmenu', e => e.preventDefault());
@@ -3440,6 +3719,5 @@ return false;
     }
   });
 </script>
-
 </body>
 </html>
