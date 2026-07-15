@@ -1675,12 +1675,16 @@ function scoreSuspReport(text) {
   const D_val  = state.D_std || 0;
   const tau_caster_val = parseFloat(document.getElementById('tau_caster')?.value)||0;
   const sigma_kpi_val  = parseFloat(document.getElementById('sigma_kpi')?.value)||0;
-  // 侧倾中心高度 h_W（从计算结果中读取）
+  // 侧倾中心高度 h_W：优先取全局 state.hW；回退解析 DOM 时，h<sub>W</sub> 的 textContent 为 "hW"，正则兼容有无下划线
   let hw_review_val = 0;
-  const rcElRev = document.getElementById('rcResult');
-  if (rcElRev && rcElRev.querySelector('.result-highlight')) {
-    const mRev = rcElRev.textContent.match(/h_W\s*[=＝]\s*([\d.]+)/);
-    if (mRev) hw_review_val = parseFloat(mRev[1]) || 0;
+  if (state.hW !== null && state.hW !== undefined && !isNaN(state.hW)) {
+    hw_review_val = state.hW;
+  } else {
+    const rcElRev = document.getElementById('rcResult');
+    if (rcElRev && rcElRev.querySelector('.result-highlight')) {
+      const mRev = rcElRev.textContent.match(/h[\s_]*W\s*[=＝]\s*([\d.]+)/);
+      if (mRev) hw_review_val = parseFloat(mRev[1]) || 0;
+    }
   }
 
   // ── 刚度偏差（单独10分）──
@@ -2349,13 +2353,16 @@ function calcSuspensionScore() {
   // 侧倾中心高度 h_W（4分）：已计算且在合理范围内
   const rcEl = document.getElementById('rcResult');
   let hw_score = 0, hw_val = null, hw_ok = false;
-  if (rcEl && rcEl.querySelector('.result-highlight')) {
-    const m = rcEl.textContent.match(/h_W\s*[=＝]\s*([\d.]+)/);
-    if (m) {
-      hw_val = parseFloat(m[1]);
-      hw_ok  = !isNaN(hw_val) && hw_val >= 0 && hw_val <= 150;
-      hw_score = !isNaN(hw_val) ? (hw_ok ? 4 : 2) : 0;
-    }
+  // 优先读取全局 state.hW；若无则回退解析 DOM（h<sub>W</sub> 的 textContent 为 "hW"，正则兼容有无下划线）
+  if (state.hW !== null && state.hW !== undefined && !isNaN(state.hW)) {
+    hw_val = state.hW;
+  } else if (rcEl && rcEl.querySelector('.result-highlight')) {
+    const m = rcEl.textContent.match(/h[\s_]*W\s*[=＝]\s*([\d.]+)/);
+    if (m) hw_val = parseFloat(m[1]);
+  }
+  if (hw_val !== null && !isNaN(hw_val)) {
+    hw_ok    = hw_val >= 0 && hw_val <= 150;
+    hw_score = hw_ok ? 4 : 2;
   }
   const guide_complete = (state.fc>0?1:0)+(state.D_std>0?1:0);
 
@@ -2514,7 +2521,9 @@ let state = {
   v0: 0, F0: 0, D_calc: 0,
   D_std: 0, S_stroke: 0, d_rod: 0,
   // 横向稳定杆
-  K_stab: 0
+  K_stab: 0,
+  // 侧倾中心高度（由 calcRollCenter 计算后写入，供评分/汇总/报告读取）
+  hW: null
 };
 
 function gv(id) { return parseFloat(document.getElementById(id).value) || 0; }
@@ -2974,16 +2983,26 @@ function generateSummary() {
       ` : ''}
       <tr><td rowspan="${
           3 +
-          (()=>{ const hW_val = parseFloat(document.getElementById('rcResult')?.querySelector('.result-highlight')?.textContent?.match(/[\d.]+/)?.[0])||null; return hW_val!==null?1:0; })()
+          (()=>{
+            let hW_val = (state.hW !== null && state.hW !== undefined && !isNaN(state.hW)) ? state.hW : null;
+            if(hW_val === null){
+              const rcEl = document.getElementById('rcResult');
+              const mm = rcEl ? rcEl.textContent.match(/h[\s_]*W\s*[=＝]\s*([\d.]+)/) : null;
+              hW_val = mm ? parseFloat(mm[1]) : null;
+            }
+            return hW_val !== null ? 1 : 0;
+          })()
         }"><b>导向机构</b></td>
         <td>主销后倾角</td><td>τ</td><td>${gv('tau_caster').toFixed(1)}</td><td>°</td></tr>
       <tr><td>主销内倾角</td><td>σ</td><td>${gv('sigma_kpi').toFixed(1)}</td><td>°</td></tr>
       <tr><td>车轮静态外倾角</td><td>γ_w</td><td>${gv('gamma_camber').toFixed(1)}</td><td>°</td></tr>
       ${(()=>{
-          const rcEl = document.getElementById('rcResult');
-          if(!rcEl) return '';
-          const m = rcEl.textContent.match(/h_W\s*[=＝]\s*([\d.]+)/);
-          const hW = m ? parseFloat(m[1]) : null;
+          let hW = (state.hW !== null && state.hW !== undefined && !isNaN(state.hW)) ? state.hW : null;
+          if(hW === null){
+            const rcEl = document.getElementById('rcResult');
+            const m = rcEl ? rcEl.textContent.match(/h[\s_]*W\s*[=＝]\s*([\d.]+)/) : null;
+            hW = m ? parseFloat(m[1]) : null;
+          }
           if(hW === null || isNaN(hW)) return '';
           return `<tr><td>侧倾中心高度</td><td>h_W</td><td>${hW.toFixed(2)}</td><td>mm</td></tr>`;
       })()}
@@ -3753,6 +3772,7 @@ function syncRollCenterInputs() {
 
 function calcRollCenter() {
   syncRollCenterInputs();
+  state.hW = null; // 每次计算前先重置：任何错误/无效分支都保持“未计算”状态
 
   var B1    = gv('rc_B1');
   var a     = gv('rc_a');
@@ -3788,6 +3808,7 @@ function calcRollCenter() {
   }
 
   var hW = (B1 / 2) * hP / denom;
+  state.hW = hW; // 计算成功：写入全局 state，供评分/汇总/报告可靠读取
 
   var evalColor, evalText;
   if (hW < 0) {
