@@ -1166,7 +1166,7 @@ user-select: none
     <div class="grid2">
       <div>
         <div class="field"><label>选取工作缸直径 D（mm）</label>
-          <select id="D_damper_std">
+          <select id="D_damper_std" onchange="dStdUserSet=true">
             <option value="20">20 mm</option>
             <option value="25">25 mm</option>
             <option value="27">27 mm</option>
@@ -2334,9 +2334,8 @@ function calcSuspensionScore() {
   const c_exp = ms>0&&omega_n>0&&alpha_d>=0 ? 2*xi*ms*omega_n/Math.pow(Math.cos(alpha_d*Math.PI/180),2) : 0;
   const c_score = c_exp>0&&Math.abs(c_total-c_exp)/c_exp<0.05 ? 7 : (c_exp>0&&Math.abs(c_total-c_exp)/c_exp<0.15?4:1);
 
-  // 工作缸径（标准值）(6分)
-  const std_D=[30,32,35,38,40,42,45,50,55];
-  const D_score = std_D.includes(D_std)&&D_std>0 ? 6 : (D_std>0?3:0);
+  // 工作缸径（标准值）(6分)：只要落在“选取工作缸直径 D（mm）”下拉框的取值范围内即得满分
+  const D_score = STD_DAMPER_D_LIST.includes(D_std)&&D_std>0 ? 6 : (D_std>0?3:0);
 
   sc.s3 = Math.min(20, Math.round(xi_score + c_score + D_score));
   total += sc.s3;
@@ -2439,7 +2438,7 @@ function calcSuspensionScore() {
       <div class="formula-box" style="line-height:2.2">
         ${sc.s1<17?'📌 <b>悬架主要参数不足：</b>偏频 n 应在推荐范围内，请按 fc=g/(4π²n²) 正确推导静挠度，动挠度宜取 70~90 mm。<br>':''}
         ${sc.s2<21?'📌 <b>弹簧设计需改进：</b>弹簧刚度与悬架刚度匹配（偏差<10%）最关键（10分）；丝径应从标准系列选取，切应力须满足 τ≤[τ]，高径比≤4。<br>':''}
-        ${sc.s3<13?'📌 <b>减振器设计需改进：</b>相对阻尼系数 ξ 推荐 0.25~0.35，工作缸径须从标准系列（30/32/35/38/40/42/45/50mm）中选取。<br>':''}
+        ${sc.s3<13?'📌 <b>减振器设计需改进：</b>相对阻尼系数 ξ 推荐 0.25~0.35，工作缸径须从“选取工作缸直径 D”下拉框的标准系列（20/25/27/30/32/35/40/45/50/65/70mm）中选取。<br>':''}
         ${sc.s4<13?'📌 <b>导向机构参数需检查：</b>主销后倾角建议 2°~4°，内倾角 11°~15°，车轮静态外倾角 -1°~+1°；完成侧倾中心高度计算（h_W 应在 0~150 mm 范围内）。<br>':''}
         ${sc.s5<3?'📌 <b>横向稳定杆需完善：</b>稳定杆直径推荐 15~25mm，确认 K_stab = G×I_p/L_t 公式计算完整。<br>':''}
         ${total>=80?'✅ 整体设计质量良好，各项参数均达到课程设计要求，请继续完善设计说明书。':''}
@@ -2504,6 +2503,9 @@ function generateSuspensionReport() {
 </script>
 
 <script>
+// “选取工作缸直径 D（mm）”下拉框的全部可选值（须与该 select 的 option 保持一致）
+const STD_DAMPER_D_LIST = [20,25,27,30,32,35,40,45,50,65,70];
+let dStdUserSet = false; // 用户是否已手动选择过“工作缸直径 D”，一旦手动选择，自动推荐将不再覆盖
 let state = {
   // 整车
   ma: 0, m0: 0, phif: 0, phif0: 0, mu: 0,
@@ -2791,7 +2793,9 @@ function calcDamper() {
   Object.assign(state, {xi, omega_n, c_total, c_ext, c_comp, xi_ext: xi_ext_val, xi_comp: xi_comp_val, v0, F0, D_calc});
 
   const D_sugg = suggestStdDamper(D_calc);
-  document.getElementById('D_damper_std').value = D_sugg;
+  if (!dStdUserSet) {
+    document.getElementById('D_damper_std').value = D_sugg;
+  }
 
   const html = `
     <table class="result-table">
@@ -2817,7 +2821,7 @@ function calcDamper() {
 }
 
 function suggestStdDamper(d) {
-  const stds = [20,30,40,45,50,60];
+  const stds = STD_DAMPER_D_LIST;
   const bigger = stds.filter(s => s >= d);
   return bigger.length ? bigger[0] : stds[stds.length-1];
 }
@@ -3873,7 +3877,6 @@ return false;
 }
 });
 </script>
-<script>
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('keydown', e => {
     if (e.key === 'F12' || 
