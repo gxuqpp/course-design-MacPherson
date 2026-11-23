@@ -2,9 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>
+// ── 防止查看源代码：独立脚本，最先执行，不受后面代码出错影响 ──
+(function(){
+  document.addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
+  document.addEventListener("keydown", function(e){
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12" ||
+        (mod && (k === "u" || k === "s")) ||
+        (mod && e.shiftKey && (k === "i" || k === "j" || k === "c")) ||
+        (e.metaKey && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u"))) {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>麦弗逊独立悬架设计计算工具·广西大学·车辆工程专业</title>
+<title>麦弗逊悬架设计辅助工具（课程设计版）</title>
 <style>
   :root {
     --blue: #1a4a8a;
@@ -23,7 +39,7 @@
 
   .app-header { background: var(--header-bg); color: white; padding: 14px 20px; display: flex; align-items: center; gap: 14px; justify-content: space-between; }
   .app-header .logo { font-size: 30px; flex-shrink:0; }
-  .app-header h1 { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .app-header h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
   .app-header .sub { font-size: 12px; opacity: 0.75; margin-top: 3px; }
 
   .tabs { display: flex; background: #1e3d70; padding: 0 16px; border-bottom: 2px solid var(--blue-light); overflow-x: auto; }
@@ -429,7 +445,6 @@
   .ai-loading .spinner { width: 48px; height: 48px; border: 4px solid #e0ecff; border-top: 4px solid var(--blue-light); border-radius: 50%; animation: spin .9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 700px) { .grade-criteria { grid-template-columns: 1fr; } }
-user-select: none
 </style>
 </head>
 <body>
@@ -447,8 +462,8 @@ user-select: none
   <div class="login-box">
     <h2>🎓 学生身份验证</h2>
     <div class="desc">
-      欢迎使用麦弗逊独立悬架设计计算工具！<br>
-      请输入您的学号和姓名开始设计。完成后可生成评分报告。
+      欢迎使用麦弗逊悬架设计辅助工具（课程设计版）！<br>
+      请输入您的学号和姓名开始设计。完成后系统将自动评分并生成报告。
     </div>
     <div class="login-field">
       <label>学号</label>
@@ -487,8 +502,8 @@ user-select: none
 <div class="app-header">
   <div class="logo">🚗</div>
   <div style="flex:1">
-    <h1>麦弗逊独立悬架设计计算工具·广西大学·车辆工程专业·《汽车设计》课程教学团队</h1>
-    <div class="sub">《汽车设计》第6版（闵海涛 王建华）·第7章 悬架设计· 课程设计版本</div>
+    <h1>麦弗逊悬架设计辅助工具（课程设计版）</h1>
+    <div class="sub">广西大学 ·车辆工程专业 ·《汽车设计》课程教学团队</div>
   </div>
   <div style="display:flex;gap:10px;align-items:center;flex-shrink:0">
     <div class="teacher-btn" onclick="openTeacherLogin()" id="teacherBtn">👨‍🏫 教师管理</div>
@@ -3866,28 +3881,6 @@ window.onload = function() {
     if(el) el.addEventListener('input', syncRollCenterInputs);
   });
 };
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('keydown', e => {
-if (e.key === 'F12' || 
-(e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
-(e.ctrlKey && e.key === 'U') ||
-(e.ctrlKey && e.key === 'S')) {
-e.preventDefault();
-return false;
-}
-});
-</script>
-<script>
-  document.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('keydown', e => {
-    if (e.key === 'F12' || 
-        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
-        (e.ctrlKey && e.key === 'U') ||
-        (e.ctrlKey && e.key === 'S')) {
-      e.preventDefault();
-      return false;
-    }
-  });
 </script>
 </body>
 </html>
